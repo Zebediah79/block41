@@ -16,14 +16,29 @@ export async function createUser(username, password) {
   return user;
 }
 
-export async function getUserById(id){
-    const SQL = `
+export async function getUserByUsernameAndPassword(username, password) {
+  const SQL = `
+        SELECT * FROM users
+        where username = $1
+  `;
+  const {
+    rows: [user],
+  } = await db.query(SQL, [username]);
+  if (!user) return null;
+
+  const isValid = await bcrypt.compare(password, user.password);
+  if (!isValid) return null;
+  return user;
+}
+
+export async function getUserById(id) {
+  const SQL = `
     SELECT *
     FROM users
     WHERE id = $1
     `;
-    const {
-        rows: [user],
-    } = await db.query(sql, [id]);
-    return user;
+  const {
+    rows: [user],
+  } = await db.query(sql, [id]);
+  return user;
 }
